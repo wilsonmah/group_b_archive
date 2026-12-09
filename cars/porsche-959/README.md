@@ -8,22 +8,26 @@
 
 The Porsche 959 in the Rothmans livery of the Paris–Dakar car Nº 186 (1986). Download the repository and open `index.html` in this folder in any WebGL browser to use it offline; the viewer embeds the model and textures.
 
-> **Status: calibrated against photos.** The body was rebuilt and checked against six photographs of the Rothmans Paris–Dakar cars: side, front three-quarter, rear and snow shots, and the car at auction. The proportions, profile, glasshouse, loop wing, lamps and livery placement follow those photos. Hidden structure is reconstructed, not measured.
+> **Status: calibrated against photos.** The body was rebuilt and checked side by side against photographs of the Rothmans Paris–Dakar cars: the 186 car at auction (side), the 187 car in the Porsche Museum (front three-quarter) and a period studio shot of the 186 car, plus earlier rear and snow shots. Heights were measured against the wheel diameter. Hidden structure is reconstructed, not measured.
 
 ## Body and livery
 
-- **Proportions:** scaled to the published 959 figures: wheelbase 2.272 m, length 4.26 m, width 1.84 m. The overhangs are set 911-style, short at the front and long at the rear. Wheel-centre half-tracks are 0.752 m front and 0.775 m rear. From the photos the car sits high, on tall tyres (rolling radius 0.36 m), with chunky rally tread and white five-spoke wheels.
+- **Proportions:** scaled to the published 959 figures: wheelbase 2.272 m, length 4.26 m, width 1.84 m. The overhangs are set 911-style, short at the front and long at the rear, and the front and rear wings are flared wider than the doors. Wheel-centre half-tracks are 0.752 m front and 0.775 m rear.
+- **Stance:** from the photos the car sits high on tall tyres (rolling radius 0.36 m). Measured against the wheel diameter, the sill is at about 0.30 m, the window sill at 1.02 m, the roof at 1.44 m and the headlamp centres at 0.80 m. The wheels are white, with seven broad spokes and triangular windows. Large arches have black liners, so they read dark as on the real car.
 - **Shape:** the body is lofted from smooth cross-sections, so the lines run without kinks from nose to tail.
-  - **Nose:** a low sloping bonnet between front-wing crests that stand above it. The two round headlamps sit in the tops of the wings. A deep blue bumper has three black intakes, amber indicators, a skid plate and a lip.
-  - **Glasshouse:** a steeply raked windscreen, a short roof and one long fastback falling to the tail. The rear quarter windows are covered by black panels carrying Shell, the 959 oval and the pecten.
-  - **Roof:** two red rally beacons on posts and a whip aerial.
+  - **Nose:** in the 911 manner, tall front-wing humps rise well above a low, crowned bonnet. Upright round headlamps sit in white bowls at the front of each hump, tilted back with the wing and toed out a little. The bumper top dips under the lamps. Below it are an upper mesh in the gold band, a wide black intake with a V brace, long amber indicators and a perforated blue lower lip. The bumper corners are rounded in plan.
+  - **Glasshouse:** a narrow, domed 911-type roof with strong tumblehome. One smooth edge runs from the A-pillar over the roof rail down to the rear-window foot, giving the side window its rounded top. The A-pillars stand almost upright in front view. The rear quarter windows are covered by black panels carrying Shell, the 959 oval and the pecten.
+  - **Roof:** a white rally lamp pod with a black grille on the rear of the roof, offset to the right, and a whip aerial.
   - **Sides:** wide hips over the rear axle, with four black intake slots in each rear wing behind the door.
-  - **Tail:** the 959's integrated loop wing spans the tail between the two rear wings, with the black intercooler intake visible beneath it. Below it are a full-width red reflector strip with PORSCHE across it, tail lamps and amber indicators at each end, a yellow plate (B368 MDP), twin tailpipes and an underguard.
+  - **Tail:** the 959's integrated loop wing spans the tail inside the width of the rear wings, with the black intercooler intake visible beneath it. Below it are:
+    - a full-width red reflector strip with PORSCHE across it;
+    - tail lamps and amber indicators at each end;
+    - a yellow plate (B368 MDP), twin tailpipes and an underguard.
   - **Mud flaps:** large white flaps behind all four wheels.
 - **Livery:** the roof, bonnet and upper body are white, and the lower body, bumper and tail panel are royal blue.
-  - **Stripes:** a gold band edged above with a thin red line runs along the top of the blue. It sits just under the side windows on the doors, sweeps down the front wings to cross the nose above the bumper, and follows the rear hips to the tail.
-  - **Door:** the Nº 186 panel with its VSD and NASA header sits at the front of the door. The Rothmans, PORSCHE, DUNLOP and BILSTEIN stack is behind it.
-  - **Elsewhere:** DUNLOP and BILSTEIN ahead of the front wheels, and Shell on the rear hips. A blue Rothmans VSD banner crosses the top of the windscreen, and blue, red and blue stripes run along the roof. Rothmans is on the bonnet, and there are Shell pectens either side of the plate.
+  - **Stripes:** a gold band edged above with a thin red line runs along the top of the blue. It sits just under the side windows on the doors and follows the top of the front wings. It sweeps down behind and under the headlamps, crosses the nose along the bumper's top edge (wider there), and follows the rear hips to the tail.
+  - **Door:** a large, almost square Nº 186 panel with its vsd (white on red) and NASA (blue on yellow) header sits at the front of the door. The Rothmans, PORSCHE, DUNLOP and BILSTEIN stack is left-aligned beside it, sized from the side photo.
+  - **Elsewhere:** DUNLOP and BILSTEIN ahead of the front wheels, and Shell on the rear hips. A blue Rothmans VSD banner crosses the top of the windscreen, and blue, red and blue stripes run along the roof. On the bonnet are a black Shell at the front, the white front plate (B368 MDP) and Rothmans further back. Shell pectens sit either side of the rear plate.
   - **Aspect ratios:** every graphic keeps its artwork's aspect ratio.
 - **Atlas:** the decals are drawn by `src/atlas.ps1` with System.Drawing (Windows PowerShell 5.1 or later).
 

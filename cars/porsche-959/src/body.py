@@ -1,39 +1,51 @@
-# Porsche 959 Paris-Dakar coachwork, rebuilt as smooth lofted cross-sections in the 911 family
-# shape. Metres; x to the car's left, y up, z forward, origin on the ground midway between the axles.
-# Published figures: wheelbase 2.272 m, length 4.26 m, width 1.84 m; the Dakar cars stand about
-# 0.08 m taller on long-travel suspension and tall tyres. Lines follow side, 3/4 and rear photos of
-# the Rothmans 186 car (RM Sotheby's) and its sister cars.
+# Porsche 959 Paris-Dakar coachwork, lofted from smooth cross-sections in the 911 family shape.
+# Metres; x to the car's left, y up, z forward, origin on the ground midway between the axles.
+# Published figures: wheelbase 2.272 m, length 4.26 m, width 1.84 m. Heights were measured
+# against the wheel diameter in side, front 3/4 and studio photographs of the Rothmans 186 and 187
+# cars: sill about 0.30 m, window sill 1.02 m, roof 1.41 m, headlamp centres 0.80 m.
+mat('Rblue','1F3F9A',.12,.30)
 FZ,RZ=1.136,-1.136          # axle stations
 TR=.360                     # rolling radius (tall rally tyres)
 FX,RX=.752,.775             # wheel-centre half tracks
-RA=.425                     # wheel-arch radius
+RA=.460                     # wheel-arch radius
 ZN,ZT=2.030,-2.230          # nose and tail faces
-DZ0,DZ1=-.470,.640          # door shut lines (B-pillar and front edge of the door)
-ZW=.660                     # windscreen base at the centreline
-BELT=.955                   # window sill
+DZ0,DZ1=-.500,.640          # door shut lines (rear and front edge of the door)
+ZW=.640                     # windscreen base at the A-pillar
+BELT=1.020                  # window sill
 def sm(t):t=clamp(t,0,1);return t*t*(3-2*t)
 def arch_y(z,zc):
     d=abs(z-zc);return TR+sqrt(RA*RA-d*d) if d<RA else -1
 
 # ── Section parameters along the car ─────────────────────────────────────────────────────
 # ws: half-width at the shoulder; ys: shoulder height; (xc,yc): the crest where the side turns
-# onto the top (front-wing crest, window sill, rear-hip crest); ycen: centreline height of the top
-# (bonnet, unused deck under the cabin, engine lid).
-WS=[(ZT,.770),(-2.12,.860),(-1.90,.912),(-1.40,.922),(-.90,.905),(-.50,.872),(.00,.866),(.62,.872),(.85,.892),(1.20,.890),(1.60,.868),(1.86,.820),(1.98,.760),(ZN,.715)]
-YS=[(ZT,.560),(-1.90,.600),(-1.10,.610),(-.50,.590),(.60,.580),(1.30,.570),(1.80,.540),(ZN,.500)]
-XCR=[(ZT,.560),(-2.10,.660),(-1.80,.720),(-1.30,.760),(-.95,.790),(-.50,.800),(.62,.800),(.80,.640),(1.20,.600),(1.70,.575),(1.92,.545),(ZN,.500)]
-YCR=[(ZT,.860),(-2.10,.905),(-1.80,.935),(-1.30,.965),(-.95,.985),(-.50,.968),(.00,.958),(.62,.950),(.80,.932),(1.10,.910),(1.45,.875),(1.70,.835),(1.86,.790),(1.96,.730),(ZN,.660)]
-YCEN=[(ZT,.880),(-2.06,.935),(-1.70,.975),(-1.18,1.040),(-1.00,1.06),(.62,1.06),(.80,.885),(1.10,.835),(1.45,.780),(1.75,.725),(1.92,.675),(ZN,.630)]
+# onto the top (front-wing crest over the headlamp, window sill, rear-hip crest); ycen: centreline
+# height of the top (bonnet, cowl, engine lid); hw: how far in from the crest the front-wing
+# hump falls to the bonnet.
+WS=[(ZT,.730),(-2.20,.800),(-2.15,.850),(-1.95,.915),(-1.45,.935),(-.95,.905),(-.55,.862),(.00,.855),(.55,.858),(.80,.895),(1.15,.905),(1.55,.885),(1.84,.830),(1.92,.790),(1.97,.745),(2.005,.685),(ZN,.620)]
+YS=[(ZT,.600),(-1.90,.640),(-1.10,.650),(-.50,.625),(.60,.615),(1.30,.605),(1.80,.580),(ZN,.545)]
+XCR=[(ZT,.580),(-2.10,.670),(-1.80,.725),(-1.30,.765),(-.95,.795),(-.50,.805),(.62,.805),(.80,.700),(1.00,.625),(1.40,.600),(1.75,.600),(1.89,.600),(1.93,.610),(1.98,.620),(ZN,.620)]
+YCR=[(ZT,.900),(-2.10,.950),(-1.80,.990),(-1.30,1.020),(-.95,1.045),(-.50,1.030),(.00,1.022),(.62,1.020),(.80,1.008),(1.10,.994),(1.45,.972),(1.70,.952),(1.82,.938),(1.88,.918),(1.905,.895),(1.93,.800),(1.955,.725),(1.98,.705),(ZN,.700)]
+YCEN=[(ZT,.935),(-2.06,.985),(-1.70,1.020),(-1.30,1.055),(-1.18,1.070),(-1.00,1.080),(.62,1.080),(.70,1.030),(.90,.985),(1.20,.930),(1.50,.865),(1.75,.808),(1.90,.780),(1.97,.766),(ZN,.760)]
+HW=[(.62,.40),(.90,.30),(1.20,.22),(1.60,.17),(1.90,.15),(ZN,.15)]
 def P(tab,z):return sinterp(z,tab)
 def body_floor(z):
-    if z>1.70:return .250+.040*clamp((ZN-z)/.30,0,1)
+    if z>1.60:return .300+.050*clamp((z-1.60)/.40,0,1)
     if z<-1.70:return .320
-    return .305
+    return .300
 def bottom(z):return max(body_floor(z),arch_y(z,FZ),arch_y(z,RZ))
-NL,NU,NT=4,9,10            # samples: lower side, shoulder-to-crest, crest-to-centre
+def top_y(z,x):
+    """Height of the top surface at station z and |x| inboard of the crest."""
+    xc,yc,ycen=min(P(XCR,z),P(WS,z)-.01),P(YCR,z),P(YCEN,z)
+    a=min(abs(x),xc)
+    if z>0:
+        # Front: a gently crowned bonnet with the wing hump rising to the crest over the lamp.
+        yb=ycen-.025*(a/xc)**2;h=yc-(ycen-.025);d=(xc-a)/P(HW,z)
+        return yb+h*((1-d*d)**2 if d<1 else 0)
+    return yc+(ycen-yc)*sm(1-a/max(xc,.01))
+NL,NU,NT=4,9,16            # samples: lower side, shoulder-to-crest, crest-to-centre
 def section(z,top=True):
     """Half cross-section from the bottom edge to the centreline (x>=0)."""
-    ws,ys,xc,yc,ycen=P(WS,z),P(YS,z),P(XCR,z),P(YCR,z),P(YCEN,z)
+    ws,ys,xc,yc=P(WS,z),P(YS,z),P(XCR,z),P(YCR,z)
     yc=max(yc,ys+.02);xc=min(xc,ws-.01)
     b=bottom(z);pts=[]
     e=.62
@@ -49,7 +61,8 @@ def section(z,top=True):
     for k in range(NU+1):pts.append(upper(a0+(pi/2-a0)*k/NU))
     if top:
         for k in range(1,NT+1):
-            t=k/NT;pts.append((xc*(1-t),yc+(ycen-yc)*sm(t)))
+            t=k/NT;x=xc*(1-t)
+            pts.append((x,top_y(z,x)))
     return pts
 def side_x(z,y):
     """Outer skin x at height y (lower side and shoulder up to the crest)."""
@@ -67,16 +80,22 @@ def zstations(z0,z1,n,extra=()):
     for z in extra:
         if z0<z<z1:zs.add(round(z,5))
     return sorted(zs)
-def loft(z0,z1,n,top=True,mat='Ivory',sides=(-1,1),k1=None):
-    zs=zstations(z0,z1,n)
+def loft(z0,z1,n,top=True,mat='Ivory',sides=(-1,1),extra=()):
+    zs=zstations(z0,z1,n,extra)
     secs=[section(z,top) for z in zs]
     for s in sides:
         for (za,A),(zb,B) in zip(zip(zs,secs),zip(zs[1:],secs[1:])):
-            m=len(A) if k1 is None else k1
-            for k in range(m-1):
+            for k in range(len(A)-1):
                 q=[(s*A[k][0],A[k][1],za),(s*B[k][0],B[k][1],zb),(s*B[k+1][0],B[k+1][1],zb),(s*A[k+1][0],A[k+1][1],za)]
                 if q[0]==q[3] and q[1]==q[2]:continue
                 face(q if s<0 else q[::-1],mat)
+def arch_liner(zc,s):
+    """Black wheel-arch liner from the outer skin in to the chassis, so the arches read dark."""
+    a0=math.acos(clamp((body_floor(zc)-TR)/(RA-.006),-1,1))
+    def f(a,t):
+        z=zc+(RA-.006)*sin(a);y=TR+(RA-.006)*cos(a);xo=side_x(z,y)-.004
+        return (s*(.50+(xo-.50)*t),y,z)
+    grid(f,seq(-a0,a0,28),[0,1],'Black',s>0);grid(f,seq(-a0,a0,28),[0,1],'Black',s<0)
 def cap(z,dz,mat='Ivory'):
     """Close the loft at station z with a fan to the centre."""
     sec=section(z,True);c=(0,(sec[0][1]+sec[-1][1])/2,z+dz)
@@ -86,61 +105,69 @@ def cap(z,dz,mat='Ivory'):
             face(q if s*dz>0 else q[::-1],mat)
 
 # ── Front body ──────────────────────────────────────────────────────────────────────────────
-group('nose','Front body','前车身',(0,.40,.80),'前车身：前翼子板、大灯、低矮的前行李箱盖与前保险杠。')
+group('nose','Front body','前车身',(0,.40,.80),'前车身：高耸的前翼子板与直立圆形大灯、低矮的前行李箱盖、前保险杠与进气格栅。')
 part('Front wings and bonnet')
-loft(DZ1,ZN,40)
+loft(DZ1,ZN,48,extra=seq(1.80,ZN,12))
 cap(ZN,.0)
-def bonnet(x,z):
-    sec=section(z,True);xc=sec[NL+NU][0]
-    if abs(x)>=xc:return (x,side_x(z,P(YCR,z)),z)
-    t=1-abs(x)/xc;return (x,P(YCR,z)+(P(YCEN,z)-P(YCR,z))*sm(t),z)
-def face_zf(y):return ZN
-FY0=.300
+part('Wheel-arch liners')
+for s in (-1,1):arch_liner(FZ,s)
+part('Front wings and bonnet')
+def bonnet(x,z):return (x,top_y(z,x),z)
 for s in (-1,1):
-    for z in (1.00,1.82):
+    for z in (1.00,1.84):
         q=bonnet(s*.40,z);cyl(q,add(q,(0,.007,0)),.014,'Steel',14)
 part('Headlamps')
-# Round headlamps set into the wing fronts, tilted up with the wing line (911 family).
-HLZ=1.935
+# Upright round headlamps in the fronts of the wing humps, tilted back with the wing and toed out
+# a little (911 family); each sits in a white bowl that the wing wraps around.
+mat('Headlamp','8E979B',.85,.18)
+HLC,HLN=.800,1.925
+def lamp(s):return (s*.600,HLC,HLN),unit((s*.10,.32,1))
 for s in (-1,1):
-    c=(s*.560,.715,HLZ+.030);n=unit((s*.06,.30,1))
-    cyl(add(c,mul(n,-.110)),add(c,mul(n,.004)),.104,'Ivory',40)
-    tor(add(c,mul(n,.004)),n,.094,.008,'Charcoal',44,8)
-    cyl(add(c,mul(n,.000)),add(c,mul(n,.006)),.088,'Reflector',44)
-    cyl(add(c,mul(n,.006)),add(c,mul(n,.016)),.088,'Optical glass',44)
+    c,n=lamp(s)
+    cyl(add(c,mul(n,-.160)),add(c,mul(n,.002)),.120,'Ivory',44)
+    cyl(add(c,mul(n,-.004)),add(c,mul(n,.004)),.114,'Charcoal',44)
+    tor(add(c,mul(n,.006)),n,.104,.010,'Steel',48,8)
+    cyl(add(c,mul(n,-.010)),add(c,mul(n,.006)),.098,'Headlamp',44)
+    cyl(add(c,mul(n,.006)),add(c,mul(n,.020)),.098,'Optical glass',44)
 part('Front bumper, intakes and indicators')
-# Blue bumper face: central air intake, two outer intakes, amber indicators in the corners.
-for x0,x1 in ((-.30,.30),(-.62,-.40),(.40,.62)):
-    box(((x0+x1)/2,.380,ZN+.006),(x1-x0,.100,.012),'Black')
-    for k in range(5):box(((x0+x1)/2,.340+k*.020,ZN+.013),(x1-x0-.01,.004,.004),'Mesh')
+# From the photos: an upper mesh in the gold band, the main black intake with a V brace, long
+# amber indicators at the corners and a perforated blue lower lip.
+for k in range(4):box((0,.652+k*.019,ZN+.008),(.70,.005,.004),'Charcoal')
+box((0,.560,ZN+.004),(.82,.150,.012),'Black')
+for k in range(7):box((0,.496+k*.021,ZN+.011),(.80,.004,.004),'Mesh')
 for s in (-1,1):
-    box((s*.62,.500,ZN+.004),(.140,.040,.012),'Amber');box((s*.62,.500,ZN+.011),(.13,.032,.003),'Lens')
-part('Skid plate and spoiler lip')
-grid(lambda x,z:(x,.235,z),seq(-.64,.64,10),seq(1.55,ZN+.02,6),'Silver')
-for k in range(8):
-    for j in range(3):cyl((-.56+k*.16,.236,1.72+j*.10),(-.56+k*.16,.242,1.72+j*.10),.022,'Black',10)
-grid(lambda x,t:(x,.250-.020*t,ZN+.035*t),seq(-.70,.70,20),[0,1],'Charcoal',True)
+    path([(0,.492,ZN+.015),(s*.40,.628,ZN+.015)],.008,'Charcoal',6)
+    box((s*.500,.560,ZN+.004),(.160,.040,.012),'Amber');box((s*.500,.560,ZN+.011),(.15,.032,.003),'Amber')
+part('Lower lip and skid plate')
+def lip(x,t):return (x,.470-.150*t,ZN+.012-.150*t)
+grid(lip,seq(-.56,.56,20),[0,1],'Rblue',True)
+for k in range(9):
+    for j in range(2):
+        q=lip(-.48+k*.12,.30+j*.40);cyl(add(q,(0,.004,.004)),add(q,(0,.006,.009)),.016,'Black',10)
+grid(lambda x,z:(x,.300,z),seq(-.62,.62,10),seq(1.55,ZN-.14,6),'Charcoal')
 
 # ── Rear body ───────────────────────────────────────────────────────────────────────────────
-group('tail','Rear body','后车身',(0,.55,-.85),'后车身：宽大后翼子板、发动机舱盖、959 环形尾翼与中冷器格栅、尾灯带与后保险杠。')
+group('tail','Rear body','后车身',(0,.55,-.85),'后车身：宽大后翼子板、发动机舱盖、959 环形尾翼与中冷器进气口、尾灯带与后保险杠。')
 part('Rear wings and engine lid')
 loft(ZT,DZ0,44)
 cap(ZT,0)
+part('Wheel-arch liners')
+for s in (-1,1):arch_liner(RZ,s)
+part('Rear wings and engine lid')
 def lid(u,z):
-    sec=section(z,True);xc=sec[NL+NU][0];x=u*xc
-    t=1-abs(x)/max(xc,.01);return (x,P(YCR,z)+(P(YCEN,z)-P(YCR,z))*sm(t),z)
+    xc=min(P(XCR,z),P(WS,z)-.01);x=u*xc;return (x,top_y(z,x),z)
 part('Rear quarter intakes')
-# Black intake slots in the rear wings ahead of the rear wheels (959 feature).
+# Black intake slots in the rear wings behind the doors (959 feature).
 for s in (-1,1):
     for k in range(4):
-        z=-.62-k*.050;y0,y1=.62,.76
-        box((s*(side_x(z,.69)+.003),.69,z),(.012,.13,.028),'Black')
-part('Rear wing loop and intercooler grille')
+        z=-.64-k*.050
+        box((s*(side_x(z,.76)+.003),.760,z),(.012,.14,.028),'Black')
+part('Rear wing loop and intercooler intake')
 # The 959's integrated loop wing: a blade across the tail joined to both rear wings, with the
-# intercooler grille seen through the opening beneath it.
-WY,WZ0,WZ1=1.005,-1.985,-2.150
+# intercooler intake seen through the opening beneath it.
+WY,WZ0,WZ1=1.075,-1.985,-2.150
 def blade(u,t):
-    z=WZ0+(WZ1-WZ0)*t;x=u*(P(XCR,z)+.10)
+    z=WZ0+(WZ1-WZ0)*t;x=u*(P(XCR,z)-.02)
     return (x,WY+.020*sin(pi*t)-.010*u*u,z)
 grid(blade,seq(-1,1,20),seq(0,1,5),'Ivory',True)
 grid(lambda u,t:add(blade(u,t),(0,-.022,0)),seq(-1,1,20),seq(0,1,5),'Ivory')
@@ -148,75 +175,80 @@ grid(lambda u,t:(blade(u,0)[0],blade(u,0)[1]-.022*t,WZ0),seq(-1,1,20),[0,1],'Ivo
 grid(lambda u,t:(blade(u,1)[0],blade(u,1)[1]-.022*t,WZ1),seq(-1,1,20),[0,1],'Ivory')
 for s in (-1,1):
     # End uprights down to the hips.
-    z=(WZ0+WZ1)/2;x=s*(P(XCR,z)+.06)
+    z=(WZ0+WZ1)/2;x=s*(P(XCR,z)-.03)
     plate([(x,P(YCR,z)-.01,WZ0+.02),(x,WY-.01,WZ0+.02),(x,WY-.01,WZ1-.02),(x,P(YCR,z)-.01,WZ1-.02)],'Ivory',(-s*.06,0,0))
-box((0,.925,-2.050),(.70,.070,.200),'Black')                      # intercooler intake under the blade
-for k in range(16):box((-.33+k*.044,.962,-2.050),(.006,.004,.19),'Mesh')
+box((0,.990,-2.050),(.70,.060,.200),'Black')
+for k in range(16):box((-.33+k*.044,1.022,-2.050),(.006,.004,.19),'Mesh')
 part('Tail lamps and bumper')
+TLY=.755
 for s in (-1,1):
-    box((s*.62,.760,ZT-.004),(.240,.070,.012),'Tail');box((s*.62,.760,ZT-.011),(.23,.060,.003),'Smoke')
-    box((s*.42,.760,ZT-.004),(.160,.070,.012),'Amber')
-box((0,.760,ZT-.004),(.680,.070,.012),'Tail');box((0,.760,ZT-.011),(.676,.060,.003),'Smoke')   # full-width reflector strip
-box((0,.470,ZT-.006),(.420,.090,.010),'Yellow')                    # registration plate
-for s in (-1,1):cyl((s*.36,.380,ZT+.02),(s*.36,.380,ZT-.08),.034,'Exhaust',20);cyl((s*.36,.380,ZT-.08),(s*.36,.380,ZT-.082),.026,'Black',20)
-grid(lambda x,z:(x,.300,z),seq(-.62,.62,10),seq(-2.20,-1.55,6),'Silver')
+    box((s*.580,TLY,ZT-.004),(.200,.070,.012),'Tail');box((s*.580,TLY,ZT-.011),(.19,.060,.003),'Smoke')
+    box((s*.410,TLY,ZT-.004),(.140,.070,.012),'Amber')
+box((0,TLY,ZT-.004),(.680,.070,.012),'Tail');box((0,TLY,ZT-.011),(.676,.060,.003),'Smoke')   # full-width reflector strip
+box((0,.530,ZT-.006),(.420,.090,.010),'Yellow')                    # registration plate
+for s in (-1,1):cyl((s*.36,.410,ZT+.02),(s*.36,.410,ZT-.08),.034,'Exhaust',20);cyl((s*.36,.410,ZT-.08),(s*.36,.410,ZT-.082),.026,'Black',20)
+grid(lambda x,z:(x,.310,z),seq(-.62,.62,10),seq(-2.20,-1.55,6),'Silver')
 
 # ── Cabin ───────────────────────────────────────────────────────────────────────────────────
-group('canopy','Roof and glazing','车顶与玻璃',(0,1.20,-.05),'车顶、前风挡、A 柱、后窗、C 柱侧窗与车顶信号灯。')
-HZ=.040                     # windscreen header
-RZ0,RW0=-.560,-1.170        # roof rear edge / rear-window foot
-def roof_y(z):return sinterp(z,[(RZ0,1.272),(-.30,1.292),(HZ,1.282)])
+group('canopy','Roof and glazing','车顶与玻璃',(0,1.20,-.05),'圆润的 911 式车顶、前风挡、A 柱、后窗、C 柱侧窗与车顶灯舱。')
+HZ=.120                     # windscreen header
+RZ0,RW0=-.550,-1.180        # top of the rear window / its foot
+CROWN=.045                  # roof crown above the rails
+# One smooth glasshouse edge from the A-pillar base over the roof rail to the rear-window foot,
+# so the side window has the 911's rounded top.
+EY=[(RW0,1.035),(-1.05,1.060),(-.95,1.090),(-.80,1.185),(-.65,1.285),(-.45,1.355),(-.20,1.392),(.00,1.397),(.15,1.378),(.30,1.290),(.45,1.160),(ZW,BELT)]
+EX=[(RW0,.660),(-1.00,.650),(-.80,.610),(-.55,.578),(-.20,.568),(.10,.570),(.30,.600),(.45,.630),(ZW,.665)]
 def edge(z):
     """Outer edge of the glasshouse top (A-pillar, roof rail, rear-window side) at station z."""
-    if z>=HZ:t=(z-HZ)/(ZW-HZ);return (.530+(.715-.530)*t,1.282+(BELT-1.282)*t)
-    if z>=RZ0:return (.548-.012*((z-RZ0)/(HZ-RZ0)),roof_y(z))
-    t=(RZ0-z)/(RZ0-RW0);return (.548+(.640-.548)*t,1.272+(1.040-1.272)*sm(t)**.9)
+    z=clamp(z,RW0,ZW);return (sinterp(z,EX),sinterp(z,EY))
 def belt(z):
     if z>=DZ0:return (P(XCR,z),BELT)
-    return (P(XCR,z),sinterp(z,[(RW0,P(YCR,RW0)),(-.80,.975),(DZ0,BELT)]))
+    return (P(XCR,z),sinterp(z,[(RW0,P(YCR,RW0)),(-.85,1.042),(DZ0,BELT)]))
 def wind(u,t):
-    zb=ZW+.020*(1-u*u);xb=.715*u;yb=BELT
-    zt_=HZ+.012*(1-u*u);xt=.530*u;yt=1.282
-    p=mix((xb,yb,zb),(xt,yt,zt_),t)
-    return add(p,(0,.016*sin(pi*t),.006*sin(pi*t)))
+    z=ZW+(HZ-ZW)*t;x,y=edge(z)
+    crown=.025+(CROWN-.025)*t
+    return (u*x,y+crown*(1-u*u)+.014*sin(pi*t)*(1-u*u),z+(.050-.030*t)*(1-u*u))
 part('Windscreen')
-grid(wind,seq(-1,1,20),seq(0,1,10),'Glass')
-for s in (-1,1):path([wind(s,t) for t in seq(0,1,12)],.012,'Black')
+grid(wind,seq(-1,1,20),seq(0,1,12),'Glass')
+for s in (-1,1):path([wind(s,t) for t in seq(0,1,14)],.012,'Black')
 path([wind(u,0) for u in seq(-1,1,20)],.012,'Black');path([wind(u,1) for u in seq(-1,1,20)],.012,'Black')
 part('Roof')
 def roof(u,z):
-    x,y=edge(z);return (u*x,y+.022*(1-u*u),z)
-grid(roof,seq(-1,1,20),seq(RZ0,HZ,10),'Ivory',True)
-grid(lambda u,t:mix(roof(u,HZ),add(wind(u,1),(0,.002,0)),t),seq(-1,1,20),[0,1],'Ivory')
+    x,y=edge(z);return (u*x,y+CROWN*(1-u*u),z)
+grid(roof,seq(-1,1,20),seq(RZ0,HZ,12),'Ivory',True)
 part('Rear window')
-def rglass(u,z):x,y=edge(z);return (u*(x-.040),y+.022*(1-u*u)+.002,z)
-grid(rglass,seq(-1,1,18),seq(RW0,RZ0,10),'Glass',True)
+def rglass(u,z):x,y=edge(z);return (u*(x-.045),y+CROWN*(1-u*u)+.002,z)
+grid(rglass,seq(-1,1,18),seq(RW0,RZ0,12),'Glass',True)
 for z in (RW0,RZ0):path([rglass(u,z) for u in seq(-1,1,14)],.008,'Black',6)
-for s in (-1,1):path([rglass(s,z) for z in seq(RW0,RZ0,10)],.008,'Black',6)
-for s in (-1,1):grid(lambda t,z:mix(rglass(s,z),roof(s,z),t),[0,1],seq(RW0,RZ0,10),'Ivory',s>0)
+for s in (-1,1):path([rglass(s,z) for z in seq(RW0,RZ0,12)],.008,'Black',6)
+for s in (-1,1):grid(lambda t,z:mix(rglass(s,z),roof(s,z),t),[0,1],seq(RW0,RZ0,12),'Ivory',s>0)
 grid(lambda u,t:mix(rglass(u,RW0),lid(u,RW0-.02),t),seq(-1,1,18),[0,1],'Ivory')
 part('Pillars and rear quarters')
 for s in (-1,1):
-    zs=seq(RW0,ZW,40)
+    zs=seq(RW0,ZW,48)
     for a,b in zip(zs,zs[1:]):
-        if DZ0<a<DZ1 and DZ0<b<DZ1:continue        # the door carries its own frame and glass
+        if DZ0<=a and b<=ZW:continue                  # the door carries its own frame and glass
         pa,pb=belt(a),belt(b);ea,eb=edge(a),edge(b)
         q=[(s*pa[0],pa[1],a),(s*pb[0],pb[1],b),(s*eb[0],eb[1],b),(s*ea[0],ea[1],a)]
         face(q if s<0 else q[::-1],'Ivory')
     # Rear quarter window, painted black on the rally car (Shell / 959 panel).
     def qw(z,v):
         p,e=belt(z),edge(z);return add(mix((s*p[0],p[1],z),(s*e[0],e[1],z),v),(s*.004,0,0))
-    zq=seq(-1.02,-.52,8)
+    zq=seq(-1.04,-.54,10)
     for a,b in zip(zq,zq[1:]):
-        vtop=lambda z:.86-.10*clamp((-.70-z)/.32,0,1)
+        vtop=lambda z:.86-.16*clamp((-.74-z)/.30,0,1)
         q=[qw(a,.10),qw(b,.10),qw(b,vtop(b)),qw(a,vtop(a))]
         face(q if s<0 else q[::-1],'Black')
-part('Roof beacons')
-for s in (-1,1):
-    b=roof(s*.62,RZ0+.03)
-    cyl(b,add(b,(0,.050,0)),.008,'Gunmetal',8);box(add(b,(0,.085,0)),(.070,.060,.050),'Tail');box(add(b,(0,.050,0)),(.074,.010,.054),'Black')
+part('Roof lamp pod')
+# A white rally lamp pod with a black grille face on the rear of the roof, offset to the right.
+pc=roof(-.42/.56,-.40)
+for dx in (-.10,.10):cyl(add(pc,(dx,-.010,0)),add(pc,(dx,.040,0)),.010,'Gunmetal',8)
+box(add(pc,(0,.085,0)),(.330,.090,.150),'Ivory')
+box(add(pc,(0,.085,.077)),(.300,.066,.004),'Black')
+for k in range(6):box(add(pc,(-.125+k*.05,.085,.080)),(.004,.064,.004),'Steel')
 part('Aerial')
-cyl((.48,1.205,-.80),(.48,1.215,-.80),.012,'Black',16);cyl((.48,1.215,-.80),(.52,1.62,-1.10),.0022,'Gunmetal',8)
+ab=roof(.82,-.80)
+cyl(ab,add(ab,(0,.012,0)),.012,'Black',16);cyl(add(ab,(0,.012,0)),add(ab,(.04,.42,-.30)),.0022,'Gunmetal',8)
 
 # ── Doors ───────────────────────────────────────────────────────────────────────────────────
 for s in (-1,1):
@@ -224,15 +256,15 @@ for s in (-1,1):
     part('Door outer skin')
     loft(DZ0,DZ1,16,top=False,sides=(s,))
     for z in (DZ0,DZ1):path([(s*(side_x(z,y)+.003),y,z) for y in seq(bottom(z),BELT,8)],.004,'Black',6)
-    box((s*(side_x(-.33,.84)+.006),.840,-.33),(.012,.024,.12),'Black')
+    box((s*(side_x(-.36,.92)+.006),.920,-.36),(.012,.024,.12),'Black')
     part('Side window and mirror')
-    zs=seq(DZ0,ZW,14)
+    zs=seq(DZ0,ZW,18)
     for a,b in zip(zs,zs[1:]):
-        pa,pb=belt(a),belt(b);ea,eb=edge(min(a,ZW)),edge(min(b,ZW))
+        pa,pb=belt(a),belt(b);ea,eb=edge(a),edge(b)
         q=[(s*pa[0],pa[1],a),(s*pb[0],pb[1],b),(s*eb[0],eb[1],b),(s*ea[0],ea[1],a)]
         face(q if s<0 else q[::-1],'Glass')
     path([(s*belt(z)[0],belt(z)[1],z) for z in seq(DZ0,ZW,10)],.010,'Black',6)
-    path([(s*edge(z)[0],edge(z)[1],z) for z in seq(DZ0,ZW,12)],.012,'Black',6)
+    path([(s*edge(z)[0],edge(z)[1],z) for z in seq(DZ0,ZW,16)],.012,'Black',6)
     path([(s*belt(DZ0)[0],BELT,DZ0),(s*edge(DZ0)[0],edge(DZ0)[1],DZ0)],.016,'Black',6)
-    m0=(s*.80,.985,.53);cyl(m0,(s*.89,1.005,.515),.011,'Black',8)
-    box((s*.920,1.015,.505),(.060,.075,.115),'Ivory');box((s*.920,1.015,.447),(.052,.064,.004),'Glass')
+    m0=(s*.80,1.050,.53);cyl(m0,(s*.89,1.070,.515),.011,'Black',8)
+    box((s*.920,1.080,.505),(.060,.075,.115),'Black');box((s*.920,1.080,.447),(.052,.064,.004),'Glass')

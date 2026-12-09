@@ -14,22 +14,22 @@ function word($t,$x,$y,$w,$h,$c,$family='Arial',$style=1){
  $m=New-Object Drawing.Drawing2D.Matrix ([single]$sx),0,0,([single]$sy),([single]($x-$r.X*$sx)),([single]($y-$r.Y*$sy))
  $p.Transform($m);$br=ink $c;$g.FillPath($br,$p);$br.Dispose();$p.Dispose();$m.Dispose();$font.Dispose()
 }
-$BLUE='#1f3f9a';$RED='#d3182a';$WHITE='#fffefa';$BLACK='#101214';$YEL='#f4c400';$GREEN='#1d8f3a'
-# Door number panel: white plate, VSD (green) and NASA (yellow) header, black 186.
-rect 20 20 500 410 $WHITE
-rect 20 20 250 130 $GREEN;word 'VSD' 48 44 194 82 $YEL 'Arial Black' 0
-rect 270 20 250 130 $YEL;word 'NASA' 292 46 206 78 $BLUE 'Arial Black' 0
-word '186' 46 180 448 228 $BLACK 'Arial' 1
+$BLUE='#1f3f9a';$RED='#d3182a';$WHITE='#fffefa';$BLACK='#101214';$YEL='#f4c400'
+# Door number panel (500 x 470): white plate, vsd (white on red) and NASA (blue on yellow) header, black 186.
+rect 20 20 500 470 $WHITE
+rect 20 20 250 110 $RED;word 'vsd' 52 36 186 74 $WHITE 'Arial Black' 0
+rect 270 20 250 110 $YEL;word 'NASA' 290 32 210 58 $BLUE 'Arial Black' 0;word 'electronique' 300 96 150 20 $BLUE 'Arial' 0
+word '186' 44 158 452 310 $BLACK 'Arial Narrow' 1
 # Door stack in white on the blue.
-word 'Rothmans' 20 480 800 150 $WHITE 'Times New Roman' 1
-word 'P O R S C H E' 20 670 640 70 $WHITE 'Arial' 1
-word 'DUNLOP' 20 790 560 80 $WHITE 'Times New Roman' 3
-word 'BILSTEIN' 20 910 640 80 $WHITE 'Arial' 1
+word 'Rothmans' 20 540 800 150 $WHITE 'Times New Roman' 1
+word 'P O R S C H E' 20 730 640 70 $WHITE 'Arial' 1
+word 'DUNLOP' 20 840 560 80 $WHITE 'Times New Roman' 3
+word 'BILSTEIN' 20 960 640 120 $WHITE 'Arial Narrow' 1
 # Windscreen banner and bonnet lettering.
-word 'Rothmans  VSD' 20 1040 1500 110 $WHITE 'Arial' 1
-word 'Rothmans' 20 1200 900 150 $BLUE 'Times New Roman' 1
-word 'Shell' 20 1400 520 160 $WHITE 'Arial' 1
-word 'P O R S C H E' 20 1620 1100 90 $WHITE 'Arial' 1
+word 'Rothmans  VSD' 20 1120 1500 110 $WHITE 'Arial' 1
+word 'Rothmans' 20 1270 900 150 $BLUE 'Times New Roman' 1
+word 'Shell' 20 1460 520 160 $WHITE 'Arial' 1
+word 'P O R S C H E' 20 1660 1100 90 $WHITE 'Arial' 1
 # Shell pecten: yellow scalloped shell with a red outline over a red base.
 $cx=1120;$cy=1520
 $pts=@();for($i=0;$i -le 40;$i++){$a=[math]::PI*(1-$i/40);$r=112+8*[math]::Cos(14*[math]::PI*$i/40);$pts+=New-Object Drawing.PointF ([single]($cx+$r*[math]::Cos($a))),([single]($cy-$r*[math]::Sin($a)))}
@@ -43,6 +43,9 @@ for($i=-3;$i -le 3;$i++){$g.DrawLine($pen,[single]$cx,[single]($cy+80),[single](
 ellipse 1300 1400 280 160 $WHITE
 $pen=New-Object Drawing.Pen ([Drawing.ColorTranslator]::FromHtml($BLACK)),8;$g.DrawEllipse($pen,1306,1406,268,148);$pen.Dispose()
 word '959' 1370 1438 140 84 $BLACK 'Arial' 1
-# Yellow rear registration plate.
+# Yellow rear registration plate, white front plate, black Shell for the bonnet.
 rect 1000 20 560 120 $YEL;word 'B368 MDP' 1030 36 500 88 $BLACK 'Arial' 1
+rect 1000 180 560 120 $WHITE;$pen=New-Object Drawing.Pen ([Drawing.ColorTranslator]::FromHtml($BLACK)),5;$g.DrawRectangle($pen,1004,184,552,112);$pen.Dispose()
+word 'B368 MDP' 1030 198 500 84 $BLACK 'Arial' 1
+word 'Shell' 1010 340 540 180 $BLACK 'Arial Black' 0
 $b.Save($OutputFile,[Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$b.Dispose()
