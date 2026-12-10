@@ -21,15 +21,15 @@ def arch_y(z,zc):
 # onto the top (front-wing crest over the headlamp, window sill, rear-hip crest); ycen: centreline
 # height of the top (bonnet, cowl, engine lid); hw: how far in from the crest the front-wing
 # hump falls to the bonnet.
-WS=[(ZT,.730),(-2.20,.800),(-2.15,.850),(-1.95,.915),(-1.45,.935),(-.95,.905),(-.55,.862),(.00,.855),(.55,.858),(.80,.895),(1.15,.905),(1.55,.885),(1.84,.830),(1.92,.790),(1.97,.745),(2.005,.685),(ZN,.620)]
+WS=[(ZT,.730),(-2.20,.800),(-2.15,.850),(-1.95,.915),(-1.45,.935),(-.95,.905),(-.55,.862),(.00,.855),(.55,.858),(.80,.895),(1.15,.905),(1.55,.885),(1.84,.830),(1.90,.808),(1.95,.778),(1.98,.742),(2.00,.700),(2.015,.640),(2.025,.560),(ZN,.470)]
 YS=[(ZT,.600),(-1.90,.640),(-1.10,.650),(-.50,.625),(.60,.615),(1.30,.605),(1.80,.580),(ZN,.545)]
 XCR=[(ZT,.580),(-2.10,.670),(-1.80,.725),(-1.30,.765),(-.95,.795),(-.50,.805),(.62,.805),(.80,.700),(1.00,.625),(1.40,.600),(1.75,.600),(1.89,.600),(1.93,.610),(1.98,.620),(ZN,.620)]
-YCR=[(ZT,.900),(-2.10,.950),(-1.80,.990),(-1.30,1.020),(-.95,1.045),(-.50,1.030),(.00,1.022),(.62,1.020),(.80,1.008),(1.10,.994),(1.45,.972),(1.70,.952),(1.82,.938),(1.88,.918),(1.905,.895),(1.93,.800),(1.955,.725),(1.98,.705),(ZN,.700)]
-YCEN=[(ZT,.935),(-2.06,.985),(-1.70,1.020),(-1.30,1.055),(-1.18,1.070),(-1.00,1.080),(.62,1.080),(.70,1.030),(.90,.985),(1.20,.930),(1.50,.865),(1.75,.808),(1.90,.780),(1.97,.766),(ZN,.760)]
-HW=[(.62,.40),(.90,.30),(1.20,.22),(1.60,.17),(1.90,.15),(ZN,.15)]
+YCR=[(ZT,.900),(-2.10,.950),(-1.80,.990),(-1.30,1.020),(-.95,1.045),(-.50,1.030),(.00,1.022),(.62,1.020),(.80,1.008),(1.10,.994),(1.45,.972),(1.70,.952),(1.82,.938),(1.85,.928),(1.87,.900),(1.90,.838),(1.92,.800),(1.94,.760),(1.96,.720),(1.98,.700),(ZN,.695)]
+YCEN=[(ZT,.935),(-2.06,.985),(-1.70,1.020),(-1.30,1.055),(-1.18,1.070),(-1.00,1.080),(.62,1.080),(.70,1.030),(.90,.985),(1.20,.930),(1.50,.865),(1.75,.808),(1.90,.785),(1.97,.775),(ZN,.770)]
+HW=[(.62,.40),(.90,.30),(1.20,.22),(1.60,.19),(1.80,.22),(1.90,.25),(ZN,.25)]
 def P(tab,z):return sinterp(z,tab)
 def body_floor(z):
-    if z>1.60:return .300+.050*clamp((z-1.60)/.40,0,1)
+    if z>1.75:return .300+.125*sm((z-1.75)/.28)   # bumper's lower edge rises to about 0.43 m
     if z<-1.70:return .320
     return .300
 def bottom(z):return max(body_floor(z),arch_y(z,FZ),arch_y(z,RZ))
@@ -71,6 +71,18 @@ def side_x(z,y):
     for (x0,y0),(x1,y1) in zip(pts,pts[1:]):
         if y0<=y<=y1 and y1>y0:return x0+(x1-x0)*(y-y0)/(y1-y0)
     return pts[-1][0]
+def nose_pt(x,y,off=0.):
+    """Point on the nose skin at lateral x and height y: on the flat bumper face, or round the
+    wrapped corner; pushed out along the plan-view normal by off."""
+    a=abs(x);sg=1 if x>=0 else -1
+    if a<=side_x(ZN,y):return (x,y,ZN+off)
+    lo,hi=1.70,ZN
+    for _ in range(30):
+        m=(lo+hi)/2
+        if side_x(m,y)>a:lo=m
+        else:hi=m
+    z=(lo+hi)/2;d=(side_x(z+.004,y)-side_x(z-.004,y))/.008
+    n=unit((1,0,-d));return (sg*(a+n[0]*off),y,z+n[2]*off)
 def zstations(z0,z1,n,extra=()):
     zs=set(round(z,5) for z in seq(z0,z1,n))
     for zc in (FZ,RZ):
@@ -117,34 +129,53 @@ for s in (-1,1):
     for z in (1.00,1.84):
         q=bonnet(s*.40,z);cyl(q,add(q,(0,.007,0)),.014,'Steel',14)
 part('Headlamps')
-# Upright round headlamps in the fronts of the wing humps, tilted back with the wing and toed out
-# a little (911 family); each sits in a white bowl that the wing wraps around.
+# Round headlamps set into the fronts of the wing humps (911 family), measured on the museum and
+# studio photos: about 0.20 m glass, centres 0.58 m out and 0.80 m up, tilted back about 28 deg
+# with the hump face and toed out a little. Each sits deep in a dark bowl behind a white lip of
+# the wing, with a chrome ring and a fluted clear lens over a silver reflector.
 mat('Headlamp','8E979B',.85,.18)
-HLC,HLN=.800,1.925
-def lamp(s):return (s*.600,HLC,HLN),unit((s*.10,.32,1))
+HLX,HLC,HLZ=.580,.805,1.942
+def lamp(s):return (s*HLX,HLC,HLZ),unit((s*.10,.53,1))
 for s in (-1,1):
     c,n=lamp(s)
-    cyl(add(c,mul(n,-.160)),add(c,mul(n,.002)),.120,'Ivory',44)
-    cyl(add(c,mul(n,-.004)),add(c,mul(n,.004)),.114,'Charcoal',44)
-    tor(add(c,mul(n,.006)),n,.104,.010,'Steel',48,8)
-    cyl(add(c,mul(n,-.010)),add(c,mul(n,.006)),.098,'Headlamp',44)
-    cyl(add(c,mul(n,.006)),add(c,mul(n,.020)),.098,'Optical glass',44)
+    shell(c,n,[(-.200,.134),(-.006,.134),(.000,.130),(.004,.124)],'Ivory',48)        # wing lip
+    shell(c,n,[(.002,.124),(-.004,.110),(-.006,.101)],'Black',48)                   # dark bowl
+    tor(add(c,mul(n,-.002)),n,.102,.005,'Steel',48,8)                               # chrome ring
+    shell(c,n,[(-.007,.101),(-.009,.070),(-.011,.035),(-.012,.000)],'Headlamp',40)  # reflector
+    shell(c,n,[(-.003,.099),(.002,.075),(.006,.040),(.007,.000)],'Optical glass',40)
+    for r in (.030,.058,.084):tor(add(c,mul(n,.0072-.010*(r/.099)**2)),n,r,.0012,'Lens',40,4)  # lens flutes
+    cyl(add(c,mul(n,-.010)),add(c,mul(n,-.004)),.022,'Steel',16)                    # bulb shield
 part('Front bumper, intakes and indicators')
-# From the photos: an upper mesh in the gold band, the main black intake with a V brace, long
-# amber indicators at the corners and a perforated blue lower lip.
-for k in range(4):box((0,.652+k*.019,ZN+.008),(.70,.005,.004),'Charcoal')
-box((0,.560,ZN+.004),(.82,.150,.012),'Black')
-for k in range(7):box((0,.496+k*.021,ZN+.011),(.80,.004,.004),'Mesh')
+# Measured on the museum photo of the 187 car: the upper bumper carries two brass mesh panels in
+# the gold band either side of a centre bar; below, the main black intake (V brace behind the
+# mesh) spans about +/-0.33 m from 0.49 to 0.645 m; long amber indicators wrap round the corners
+# just below the gold, with two black vents under each; a row of holes runs under the intake.
+mat('Brass mesh','8A7743',.55,.45)
 for s in (-1,1):
-    path([(0,.492,ZN+.015),(s*.40,.628,ZN+.015)],.008,'Charcoal',6)
-    box((s*.500,.560,ZN+.004),(.160,.040,.012),'Amber');box((s*.500,.560,ZN+.011),(.15,.032,.003),'Amber')
+    box((s*.180,.6915,ZN+.004),(.300,.075,.008),'Black')
+    for k in range(8):box((s*.180,.6605+k*.009,ZN+.009),(.290,.004,.003),'Brass mesh')
+    box((s*.355,.705,ZN+.004),(.004,.120,.006),'Black')                 # bumper/bonnet shut line
+grid(lambda x,y:nose_pt(x,y,.004),seq(-.33,.33,16),seq(.490,.645,8),'Black')
+for k in range(9):box((0,.500+k*.017,ZN+.010),(.640,.003,.003),'Mesh')
+for s in (-1,1):
+    path([(0,.500,ZN+.002),(s*.27,.636,ZN+.002)],.009,'Charcoal',6)       # V brace behind the mesh
+    us=seq(.375,.640,14)
+    grid(lambda u,v:nose_pt(s*u,v,.004),us,[.536,.598],'Charcoal',s<0)   # indicator trim
+    grid(lambda u,v:nose_pt(s*u,v,.009),seq(.383,.632,14),[.542,.592],'Amber',s<0)
+    for y0 in (.478,.504):
+        grid(lambda u,v:nose_pt(s*u,v,.004),seq(.42,.60,10),[y0,y0+.016],'Black',s<0)
+    for k in range(8):
+        x=s*(.050+k*.050);cyl((x,.458,ZN-.002),(x,.458,ZN+.006),.012,'Black',12)
 part('Lower lip and skid plate')
-def lip(x,t):return (x,.470-.150*t,ZN+.012-.150*t)
-grid(lip,seq(-.56,.56,20),[0,1],'Rblue',True)
-for k in range(9):
-    for j in range(2):
-        q=lip(-.48+k*.12,.30+j*.40);cyl(add(q,(0,.004,.004)),add(q,(0,.006,.009)),.016,'Black',10)
-grid(lambda x,z:(x,.300,z),seq(-.62,.62,10),seq(1.55,ZN-.14,6),'Charcoal')
+# A ribbed blue under-guard sloping down and back from under the bumper.
+def lip(x,t):return (x,.440-.180*t,ZN+.010-.280*t)
+grid(lip,seq(-.50,.50,20),seq(0,1,4),'Rblue',True)
+for k in range(11):
+    x=-.45+k*.09;path([add(lip(x,.05),(0,.008,.006)),add(lip(x,.95),(0,.008,.006))],.007,'Rblue',4)
+grid(lambda x,z:(x,.300,z),seq(-.62,.62,10),seq(1.55,1.74,4),'Charcoal')
+# Black undertray closing the nose from the front arches to the bumper, so the inside of the white
+# shell never shows under the corners.
+grid(lambda u,z:(u*(side_x(z,bottom(z)+.003)-.004),bottom(z)+.002,z),seq(-1,1,16),zstations(1.60,ZN,24),'Black')
 
 # ── Rear body ───────────────────────────────────────────────────────────────────────────────
 group('tail','Rear body','后车身',(0,.55,-.85),'后车身：宽大后翼子板、发动机舱盖、959 环形尾翼与中冷器进气口、尾灯带与后保险杠。')

@@ -10,9 +10,9 @@ PECTEN=(1000,1400,1240,1630);OVAL=(1300,1400,1580,1560);PLATE=(1000,20,1560,140)
 # crest along the front wing, dropping steeply behind the headlamp to the bumper top, and following
 # the rear hip crest back to the tail.
 BLU=[(ZT,.815),(-2.00,.860),(-1.70,.900),(-1.30,.925),(-.90,.928),(DZ0,.925),(.40,.925),(DZ1,.924),
-     (.90,.915),(1.20,.905),(1.50,.885),(1.70,.860),(1.80,.800),(1.86,.745),(1.92,.680),(ZN,.635)]
+     (.90,.915),(1.20,.905),(1.50,.885),(1.70,.860),(1.80,.800),(1.86,.745),(1.92,.680),(ZN,.645)]
 def blu(z):return sinterp(z,BLU)
-RB=.016                                       # red line width
+def RB(z):return .016+.020*clamp((z-1.86)/.12,0,1)   # red line, widening to a band across the nose
 def gb(z):return .065+.035*clamp((z-1.86)/.12,0,1)   # gold band, wider across the nose
 def stripe_cur(z,s):
     global cur
@@ -20,8 +20,16 @@ def stripe_cur(z,s):
     if key not in parts:parts[key]={}
     cur=key
 def skin_x(z,y):return side_x(z,y)+(.011 if DZ0<=z<=DZ1 else .007)
+def skin_pt(z,y,dx=0):
+    """Point just proud of the side skin, pushed out along the section normal so the paint stays
+    on top where the side rolls over onto the wing crest."""
+    off=(.011 if DZ0<=z<=DZ1 else .007+.004*clamp((z-1.80)/.15,0,1))+dx;x=side_x(z,y)
+    d=(side_x(z,y+.003)-side_x(z,y-.003))/.006;n=unit((1,-d,0))
+    return (x+n[0]*off,y+n[1]*off)
 def band(s,y0f,y1f,m,dx=0,steps=14):
-    zs=zstations(ZT-.003,ZN+.003,180,seq(1.70,ZN,24)+seq(ZT,-2.0,8))
+    # Every station of the body lofts is included, so the paint never cuts a chord inside the skin.
+    zs=sorted(set(zstations(ZT-.003,ZN+.003,180,seq(1.70,ZN,24)+seq(ZT,-2.0,8)))|set(zstations(DZ1,ZN,48,seq(1.80,ZN,12)))
+              |set(zstations(ZT,DZ0,44))|set(zstations(DZ0,DZ1,16)))
     for a,b in zip(zs,zs[1:]):
         la,lb=max(y0f(a),bottom(a)),max(y0f(b),bottom(b));ha,hb=y1f(a),y1f(b)
         if la>=ha-.004 or lb>=hb-.004:continue
@@ -29,14 +37,14 @@ def band(s,y0f,y1f,m,dx=0,steps=14):
         for t0,t1 in zip(seq(0,1,steps),seq(0,1,steps)[1:]):
             q=[]
             for z,lo,hi,t in [(a,la,ha,t0),(b,lb,hb,t0),(b,lb,hb,t1),(a,la,ha,t1)]:
-                y=lo+(hi-lo)*t;q.append((s*(skin_x(z,y)+dx),y,z))
+                y=lo+(hi-lo)*t;x,yy=skin_pt(z,y,dx);q.append((s*x,yy,z))
             face(q if s>0 else q[::-1],m)
 def ctop(z):return P(YCR,z)-.003            # keep the band on the side, under the crest
-def gtop(z):return min(blu(z)+gb(z),ctop(z)-RB)
+def gtop(z):return min(blu(z)+gb(z),ctop(z)-RB(z))
 for s in (-1,1):
     band(s,lambda z:bottom(z),blu,'Rblue')
     band(s,blu,gtop,'Gold',.0010,3)
-    band(s,gtop,lambda z:min(gtop(z)+RB,ctop(z)),'Red',.0010,1)
+    band(s,gtop,lambda z:min(gtop(z)+RB(z),ctop(z)),'Red',.0010,1)
 def side_decal(s,z0,z1,y0,y1,rect,nu=6,nv=3):
     a,b=(z0,z1) if s<0 else (z1,z0)
     conform(lambda u,v:(s*(skin_x(u,v)+.003),v,u),(a,b,y0,y1),rect,nu,nv)
@@ -49,8 +57,8 @@ for s in (-1,1):
     side_decal(s,-.365,.125,.525,.595,DUNLOP,6,1)
     side_decal(s,-.195,.125,.455,.515,BILSTEIN,4,1)
     current='nose';part('Front decals')
-    side_decal(s,1.54,1.90,.500,.551,DUNLOP,6,1)
-    side_decal(s,1.56,1.88,.430,.490,BILSTEIN,6,1)
+    side_decal(s,1.585,1.915,.500,.551,DUNLOP,18,1)
+    side_decal(s,1.600,1.895,.430,.490,BILSTEIN,18,1)
     current='tail';part('Rear decals')
     side_decal(s,-2.10,-1.68,.630,.760,SHELL,6,2)
 current='nose';part('Nose livery')
@@ -60,11 +68,24 @@ def face_top(x):return top_y(ZN,x) if abs(x)<=XCN else P(YCR,ZN)
 def nose_band(lo,hi,m):
     def f(u,v):
         x=u*side_x(ZN,.60)*.995;a,b=lo(x),hi(x);y=a+(b-a)*v
-        return (u*(side_x(ZN,y)+.007),y,ZN+.003)
+        return (u*(side_x(ZN,y)+.014),y,ZN+.003)    # overlaps the side paint at the corner
     grid(f,seq(-1,1,40),seq(0,1,10),m)
-nose_band(lambda x:.350,lambda x:.635,'Rblue')
-nose_band(lambda x:.635,lambda x:face_top(x)-.017,'Gold')
-nose_band(lambda x:face_top(x)-.017,lambda x:face_top(x)-.001,'Red')
+# Measured: blue up to the top of the intake (0.645 m), a gold strip carrying the mesh panels, and
+# a red band about 35 mm deep at the bonnet's front edge, running on under the headlamps.
+nose_band(lambda x:.420,lambda x:.645,'Rblue')
+nose_band(lambda x:.645,lambda x:face_top(x)-.034,'Gold')
+nose_band(lambda x:face_top(x)-.034,lambda x:face_top(x)+.004,'Red')
+# The red runs on across the top of the bumper under each headlamp, where the wing hump has fallen
+# below the bonnet edge, to join the red line along the wing.
+def top_red(s,thr=.758):
+    zs=seq(1.90,ZN,36);us=seq(0,1,72)
+    def q(u,z):
+        xc=min(P(XCR,z),P(WS,z)-.01);x=u*xc;return (s*x,top_y(z,x)+.003,z)
+    for z0,z1 in zip(zs,zs[1:]):
+        for u0,u1 in zip(us,us[1:]):
+            p=[q(u0,z0),q(u1,z0),q(u1,z1),q(u0,z1)]
+            if max(v[1] for v in p)<thr:face(p if s>0 else p[::-1],'Red')
+for s in (-1,1):top_red(s)
 def on_bonnet(u,z):return add(bonnet(u,z),(0,.004,0))
 conform(on_bonnet,(-.30,.30,1.93,1.735),SHELL_K,10,3)          # Shell at the front of the bonnet
 conform(on_bonnet,(-.20,.20,1.70,1.614),PLATE_W,6,1)           # front plate above it
@@ -91,3 +112,28 @@ for y0,y1,m in ((.320,.815,'Rblue'),(.815,.880,'Gold'),(.880,.896,'Red')):
 conform(lambda u,v:(u,v,ZT-.014),(.30,-.30,.737,.773),TAIL_SCRIPT,10,1)   # PORSCHE across the reflector
 conform(lambda u,v:(u,v,ZT-.012),(.19,-.19,.500,.560),PLATE,6,1)
 for s in (-1,1):conform(tail,(s*.42+.07,s*.42-.07,.460,.570),PECTEN,3,2)
+
+# ── Nose profile ────────────────────────────────────────────────────────────────────────────
+# In side view the real bumper is convex: its face rolls back under the intake to a receding chin
+# and rounds over into the bonnet edge at the top. Everything in the front body (skin, lamps,
+# bumper parts and paint) is bent together so it stays in register; normals follow the bend.
+def _nose_bend():
+    Z0=1.78;L=ZN-Z0
+    def d(y):
+        if y<.60:w=min((.60-y)/.18,1.);return .100*w*w,(-2*.100*w/.18 if w<1 else 0)
+        if y>.64:w=min((y-.64)/.14,1.2);return .035*w*w,(2*.035*w/.14 if w<1.2 else 0)
+        return 0.,0.
+    for (grp,_),mats in parts.items():
+        if grp!='nose':continue
+        for pos,nor,_t,_i in mats.values():
+            for i in range(0,len(pos),3):
+                y,z=pos[i+1],pos[i+2]
+                if z<=Z0:continue
+                t=min((z-Z0)/L,1.);g=t*t;gp=2*t/L if t<1 else 0
+                dy,ddy=d(y)
+                if dy==0 and ddy==0:continue
+                pos[i+2]=z-g*dy
+                a=-g*ddy;b=1-gp*dy
+                nx,ny,nz=nor[i],nor[i+1],nor[i+2]
+                n=unit((nx,ny-a/b*nz,nz/b));nor[i],nor[i+1],nor[i+2]=n
+_nose_bend()
