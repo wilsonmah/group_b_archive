@@ -98,10 +98,13 @@ def build_wheel(key,zc,xc,w,s):
     cyl((fx-s*.004,TR,zc),(fx,TR,zc),rr-.012,'Wheel',56)
     for k in range(7):
         a=2*pi*k/7+.20;win=[]
-        for r_,da in ((.088,0),(.184,-.27),(.184,.27)):win.append((fx+s*.001,TR+r_*cos(a+da),zc+r_*sin(a+da)))
+        for r_,da in ((.100,0),(.182,-.20),(.182,.20)):win.append((fx+s*.001,TR+r_*cos(a+da),zc+r_*sin(a+da)))
         win.append(win[0]);w0,w1,w2=win[:3]
         face([w0,w1,w2] if s<0 else [w0,w2,w1],'Black')
-    cyl((fx,TR,zc),(fx+s*.012,TR,zc),.042,'Gunmetal',20);cyl((fx+s*.012,TR,zc),(fx+s*.020,TR,zc),.024,'Gold',16)
+    # Raised hub with five wheel nuts round a dark centre (photos).
+    cyl((fx,TR,zc),(fx+s*.010,TR,zc),.068,'Wheel',28);cyl((fx+s*.010,TR,zc),(fx+s*.022,TR,zc),.030,'Gunmetal',20)
+    for k in range(5):
+        a=2*pi*k/5+.3;cyl((fx+s*.010,TR+.048*cos(a),zc+.048*sin(a)),(fx+s*.022,TR+.048*cos(a),zc+.048*sin(a)),.0095,'Gunmetal',8)
 for key,zc,xc,w,s in [('frontL',FZ,FX,.235,1),('frontR',FZ,FX,.235,-1),('rearL',RZ,RX,.255,1),('rearR',RZ,RX,.255,-1)]:
     build_wheel(key,zc,xc,w,s)
     for n in ('Tyre','Hollow-spoke wheel'):

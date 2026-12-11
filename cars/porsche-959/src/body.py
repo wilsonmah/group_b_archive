@@ -7,14 +7,14 @@ mat('Rblue','1F3F9A',.12,.30)
 FZ,RZ=1.136,-1.136          # axle stations
 TR=.360                     # rolling radius (tall rally tyres)
 FX,RX=.752,.775             # wheel-centre half tracks
-RA=.460                     # wheel-arch radius
+RA,RV=.415,.440              # wheel-arch half-length and height above the hub (photos: arches hug the tyres)
 ZN,ZT=2.030,-2.230          # nose and tail faces
-DZ0,DZ1=-.500,.640          # door shut lines (rear and front edge of the door)
-ZW=.640                     # windscreen base at the A-pillar
+DZ0,DZ1=-.600,.600          # door shut lines (rear and front edge of the door)
+ZW=.580                     # windscreen base at the A-pillar
 BELT=1.020                  # window sill
 def sm(t):t=clamp(t,0,1);return t*t*(3-2*t)
 def arch_y(z,zc):
-    d=abs(z-zc);return TR+sqrt(RA*RA-d*d) if d<RA else -1
+    d=abs(z-zc);return TR+RV*sqrt(1-(d/RA)**2) if d<RA else -1
 
 # ── Section parameters along the car ─────────────────────────────────────────────────────
 # ws: half-width at the shoulder; ys: shoulder height; (xc,yc): the crest where the side turns
@@ -103,9 +103,9 @@ def loft(z0,z1,n,top=True,mat='Ivory',sides=(-1,1),extra=()):
                 face(q if s<0 else q[::-1],mat)
 def arch_liner(zc,s):
     """Black wheel-arch liner from the outer skin in to the chassis, so the arches read dark."""
-    a0=math.acos(clamp((body_floor(zc)-TR)/(RA-.006),-1,1))
+    a0=math.acos(clamp((body_floor(zc)-TR)/(RV-.006),-1,1))
     def f(a,t):
-        z=zc+(RA-.006)*sin(a);y=TR+(RA-.006)*cos(a);xo=side_x(z,y)-.004
+        z=zc+(RA-.006)*sin(a);y=TR+(RV-.006)*cos(a);xo=side_x(z,y)-.004
         return (s*(.50+(xo-.50)*t),y,z)
     grid(f,seq(-a0,a0,28),[0,1],'Black',s>0);grid(f,seq(-a0,a0,28),[0,1],'Black',s<0)
 def cap(z,dz,mat='Ivory'):
@@ -178,7 +178,7 @@ grid(lambda x,z:(x,.300,z),seq(-.62,.62,10),seq(1.55,1.74,4),'Charcoal')
 grid(lambda u,z:(u*(side_x(z,bottom(z)+.003)-.004),bottom(z)+.002,z),seq(-1,1,16),zstations(1.60,ZN,24),'Black')
 
 # ── Rear body ───────────────────────────────────────────────────────────────────────────────
-group('tail','Rear body','后车身',(0,.55,-.85),'后车身：宽大后翼子板、发动机舱盖、959 环形尾翼与中冷器进气口、尾灯带与后保险杠。')
+group('tail','Rear body','后车身',(0,.55,-.85),'后车身：宽大后翼子板与椭圆中冷器进气口、发动机舱盖、白色 959 环形尾翼与中冷器散热片、琥珀色转向灯与红色尾灯、圆孔排、网格与后保险杠。')
 part('Rear wings and engine lid')
 loft(ZT,DZ0,44)
 cap(ZT,0)
@@ -188,53 +188,88 @@ part('Rear wings and engine lid')
 def lid(u,z):
     xc=min(P(XCR,z),P(WS,z)-.01);x=u*xc;return (x,top_y(z,x),z)
 part('Rear quarter intakes')
-# Black intake slots in the rear wings behind the doors (959 feature).
+# Oval intercooler intakes let into the top of each rear wing ahead of the loop wing (photos):
+# a black recess inside a raised white lip.
 for s in (-1,1):
-    for k in range(4):
-        z=-.64-k*.050
-        box((s*(side_x(z,.76)+.003),.760,z),(.012,.14,.028),'Black')
+    def ip(t,r,lift):
+        zc,zr=-1.635,.150;z=zc+zr*cos(t)*r
+        uc,ur=.77,.15;u=s*(uc+ur*sin(t)*r)
+        x,y,_=lid(u,z);return (x,y+lift,z)
+    ts=seq(0,2*pi,28)
+    for a,b in zip(ts,ts[1:]):
+        for r0,r1,l0,l1,m in ((0,.80,.006,.006,'Black'),(.80,1.0,.014,.004,'Ivory')):
+            q=[ip(a,r0,l0),ip(b,r0,l0),ip(b,r1,l1),ip(a,r1,l1)]
+            face(q if s>0 else q[::-1],m)
 part('Rear wing loop and intercooler intake')
 # The 959's integrated loop wing: a blade across the tail joined to both rear wings, with the
 # intercooler intake seen through the opening beneath it.
-WY,WZ0,WZ1=1.075,-1.985,-2.150
+WY,WZ0,WZ1=1.050,-1.985,-2.170
+WT=.035                     # blade thickness
 def blade(u,t):
-    z=WZ0+(WZ1-WZ0)*t;x=u*(P(XCR,z)-.02)
-    return (x,WY+.020*sin(pi*t)-.010*u*u,z)
+    z=WZ0+(WZ1-WZ0)*t;x=u*(P(XCR,z)-.03)
+    return (x,WY+.012*sin(pi*t)-.008*u*u,z)
 grid(blade,seq(-1,1,20),seq(0,1,5),'Ivory',True)
-grid(lambda u,t:add(blade(u,t),(0,-.022,0)),seq(-1,1,20),seq(0,1,5),'Ivory')
-grid(lambda u,t:(blade(u,0)[0],blade(u,0)[1]-.022*t,WZ0),seq(-1,1,20),[0,1],'Ivory')
-grid(lambda u,t:(blade(u,1)[0],blade(u,1)[1]-.022*t,WZ1),seq(-1,1,20),[0,1],'Ivory')
+grid(lambda u,t:add(blade(u,t),(0,-WT,0)),seq(-1,1,20),seq(0,1,5),'Ivory')
+grid(lambda u,t:(blade(u,0)[0],blade(u,0)[1]-WT*t,WZ0),seq(-1,1,20),[0,1],'Ivory')
+grid(lambda u,t:(blade(u,1)[0],blade(u,1)[1]-WT*t,WZ1),seq(-1,1,20),[0,1],'Ivory')
+zc=(WZ0+WZ1)/2;dk=top_y(zc,0)
 for s in (-1,1):
-    # End uprights down to the hips.
-    z=(WZ0+WZ1)/2;x=s*(P(XCR,z)-.03)
-    plate([(x,P(YCR,z)-.01,WZ0+.02),(x,WY-.01,WZ0+.02),(x,WY-.01,WZ1-.02),(x,P(YCR,z)-.01,WZ1-.02)],'Ivory',(-s*.06,0,0))
-box((0,.990,-2.050),(.70,.060,.200),'Black')
-for k in range(16):box((-.33+k*.044,1.022,-2.050),(.006,.004,.19),'Mesh')
+    # Broad white pods rise from the tops of the rear wings to carry the blade (photos).
+    xo=P(XCR,zc)-.03;y0=P(YCR,zc)-.04
+    box((s*(xo-.075),(y0+WY-WT+.004)/2,zc),(.150,WY-WT+.004-y0,WZ0-WZ1),'Ivory')
+# The intercooler fills the opening between the pods under the blade: dark core, bright fins.
+xi=P(XCR,zc)-.03-.150;yb=WY-WT-.004
+box((0,(dk+yb)/2,zc),(2*xi,yb-dk+.02,WZ0-WZ1-.03),'Black')
+for k in range(int(2*xi/.022)):
+    box((-xi+.011+k*.022,(dk+yb)/2,WZ1+.030),(.004,yb-dk,.030),'Steel')
 part('Tail lamps and bumper')
 TLY=.755
 for s in (-1,1):
-    box((s*.580,TLY,ZT-.004),(.200,.070,.012),'Tail');box((s*.580,TLY,ZT-.011),(.19,.060,.003),'Smoke')
-    box((s*.410,TLY,ZT-.004),(.140,.070,.012),'Amber')
-box((0,TLY,ZT-.004),(.680,.070,.012),'Tail');box((0,TLY,ZT-.011),(.676,.060,.003),'Smoke')   # full-width reflector strip
-box((0,.530,ZT-.006),(.420,.090,.010),'Yellow')                    # registration plate
-for s in (-1,1):cyl((s*.36,.410,ZT+.02),(s*.36,.410,ZT-.08),.034,'Exhaust',20);cyl((s*.36,.410,ZT-.08),(s*.36,.410,ZT-.082),.026,'Black',20)
+    # Large amber indicator at each outer corner, red lamp inboard of it (photos).
+    box((s*.590,TLY,ZT-.004),(.180,.070,.012),'Amber')
+    box((s*.430,TLY,ZT-.004),(.140,.070,.012),'Tail');box((s*.430,TLY,ZT-.011),(.13,.060,.003),'Smoke')
+    # The indicator wraps round onto the side of the wing.
+    grid(lambda t,y:(s*(side_x(ZT+.010+.060*t,y)+.003),y,ZT+.010+.060*t),[0,.5,1],seq(TLY-.035,TLY+.035,3),'Amber',s<0)
+    # Black mesh grilles low in the bumper.
+    for yy in (.585,.495):
+        box((s*.470,yy,ZT-.004),(.220,.075,.012),'Black')
+        for k in range(4):box((s*.470,yy-.026+k*.017,ZT-.011),(.214,.004,.003),'Mesh')
+box((0,TLY,ZT-.004),(.720,.090,.010),'Rblue')
+for s in (-1,1):                                                   # row of round vents between the lamps
+    for k in range(5):cyl((s*(.060+k*.058),TLY,ZT-.002),(s*(.060+k*.058),TLY,ZT-.012),.021,'Black',16)
+box((-.100,.520,ZT-.006),(.420,.090,.010),'Ivory')                    # registration plate, right of centre
+cyl((.030,.330,ZT+.10),(.030,.330,ZT-.15),.034,'Exhaust',20);cyl((.030,.330,ZT-.15),(.030,.330,ZT-.152),.027,'Black',20)   # single tailpipe
 grid(lambda x,z:(x,.310,z),seq(-.62,.62,10),seq(-2.20,-1.55,6),'Silver')
 
 # ── Cabin ───────────────────────────────────────────────────────────────────────────────────
-group('canopy','Roof and glazing','车顶与玻璃',(0,1.20,-.05),'圆润的 911 式车顶、前风挡、A 柱、后窗、C 柱侧窗与车顶灯舱。')
-HZ=.120                     # windscreen header
-RZ0,RW0=-.550,-1.180        # top of the rear window / its foot
+group('canopy','Roof and glazing','车顶与玻璃',(0,1.20,-.05),'圆润的 911 式车顶、大倾角前风挡、A 柱、后窗、黑色 C 柱侧窗与两盏红色车顶信标灯。')
+HZ=.000                     # windscreen header (raked about 58 degrees, photos)
+RZ0,RW0=-.600,-1.450        # top of the rear window / its foot
 CROWN=.045                  # roof crown above the rails
 # One smooth glasshouse edge from the A-pillar base over the roof rail to the rear-window foot,
 # so the side window has the 911's rounded top.
-EY=[(RW0,1.035),(-1.05,1.060),(-.95,1.090),(-.80,1.185),(-.65,1.285),(-.45,1.355),(-.20,1.392),(.00,1.397),(.15,1.378),(.30,1.290),(.45,1.160),(ZW,BELT)]
-EX=[(RW0,.660),(-1.00,.650),(-.80,.610),(-.55,.578),(-.20,.568),(.10,.570),(.30,.600),(.45,.630),(ZW,.665)]
+EY=[(RW0,1.012),(-1.40,1.030),(-1.30,1.068),(-1.20,1.130),(-1.10,1.200),(-1.00,1.248),(-.90,1.285),(-.80,1.316),(-.70,1.332),(-.60,1.342),(-.45,1.348),(-.20,1.352),(-.05,1.349),(.10,1.320),(.20,1.267),(.30,1.204),(.40,1.134),(.50,1.064),(ZW,BELT)]
+EX=[(RW0,.700),(-1.20,.675),(-1.00,.650),(-.80,.610),(-.55,.578),(-.20,.568),(.10,.570),(.30,.600),(.45,.630),(ZW,.665)]
 def edge(z):
     """Outer edge of the glasshouse top (A-pillar, roof rail, rear-window side) at station z."""
     z=clamp(z,RW0,ZW);return (sinterp(z,EX),sinterp(z,EY))
 def belt(z):
     if z>=DZ0:return (P(XCR,z),BELT)
-    return (P(XCR,z),sinterp(z,[(RW0,P(YCR,RW0)),(-.85,1.042),(DZ0,BELT)]))
+    return (P(XCR,z),sinterp(z,[(RW0,P(YCR,RW0)),(-1.20,1.030),(-.95,1.040),(DZ0,BELT)]))
+QT=[(-1.220,1.034),(-1.10,1.085),(-.90,1.180),(-.75,1.240),(-.65,1.270),(DZ0,1.285)]
+def qtop(z):
+    """Top of the black rear quarter window: well under the roof, so a broad white C-pillar
+    sweeps over it to the tail (photos)."""
+    (bx,by),(ex,ey)=belt(z),edge(z);hy=max(by,min(sinterp(clamp(z,-1.22,DZ0),QT),ey-.02))
+    v=(hy-by)/(ey-by) if ey-by>1e-6 else 0
+    return (bx+(ex-bx)*v,hy)
+def head(z):
+    """Top of the door glass: just under the roof rail, leaving the A-pillar width along the
+    windscreen (photos)."""
+    (bx,by),(ex,ey)=belt(z),edge(z)
+    g=.015+.013*clamp(z/.20,0,1)
+    hy=max(by,ey-g);v=(hy-by)/(ey-by) if ey-by>1e-6 else 0
+    return (bx+(ex-bx)*v,hy)
 def wind(u,t):
     z=ZW+(HZ-ZW)*t;x,y=edge(z)
     crown=.025+(CROWN-.025)*t
@@ -256,27 +291,32 @@ for s in (-1,1):grid(lambda t,z:mix(rglass(s,z),roof(s,z),t),[0,1],seq(RW0,RZ0,1
 grid(lambda u,t:mix(rglass(u,RW0),lid(u,RW0-.02),t),seq(-1,1,18),[0,1],'Ivory')
 part('Pillars and rear quarters')
 for s in (-1,1):
-    zs=seq(RW0,ZW,48)
+    zs=sorted(set(seq(RW0,ZW,60))|{DZ0})
     for a,b in zip(zs,zs[1:]):
-        if DZ0<=a and b<=ZW:continue                  # the door carries its own frame and glass
-        pa,pb=belt(a),belt(b);ea,eb=edge(a),edge(b)
+        # Over the door only the white flank above the glass belongs to the body.
+        if DZ0<=a and b<=ZW:pa,pb=head(a),head(b)
+        else:pa,pb=belt(a),belt(b)
+        ea,eb=edge(a),edge(b)
         q=[(s*pa[0],pa[1],a),(s*pb[0],pb[1],b),(s*eb[0],eb[1],b),(s*ea[0],ea[1],a)]
         face(q if s<0 else q[::-1],'Ivory')
-    # Rear quarter window, painted black on the rally car (Shell / 959 panel).
-    def qw(z,v):
-        p,e=belt(z),edge(z);return add(mix((s*p[0],p[1],z),(s*e[0],e[1],z),v),(s*.004,0,0))
-    zq=seq(-1.04,-.54,10)
+    # Rear quarter window, painted black on the rally car (Shell / 959 panel): from the belt to
+    # the glass line, ending in a point where that line meets the belt.
+    def qw(z,y):
+        (bx,by),(hx,hy)=belt(z),qtop(z);v=(y-by)/(hy-by) if hy-by>1e-6 else 0
+        return (s*(bx+(hx-bx)*v+.004),y,z)
+    zq=[z for z in seq(-1.23,DZ0-.025,40) if qtop(z)[1]-belt(z)[1]>.004]
     for a,b in zip(zq,zq[1:]):
-        vtop=lambda z:.86-.16*clamp((-.74-z)/.30,0,1)
-        q=[qw(a,.10),qw(b,.10),qw(b,vtop(b)),qw(a,vtop(a))]
+        q=[qw(a,belt(a)[1]+.006),qw(b,belt(b)[1]+.006),qw(b,qtop(b)[1]),qw(a,qtop(a)[1])]
         face(q if s<0 else q[::-1],'Black')
-part('Roof lamp pod')
-# A white rally lamp pod with a black grille face on the rear of the roof, offset to the right.
-pc=roof(-.42/.56,-.40)
-for dx in (-.10,.10):cyl(add(pc,(dx,-.010,0)),add(pc,(dx,.040,0)),.010,'Gunmetal',8)
-box(add(pc,(0,.085,0)),(.330,.090,.150),'Ivory')
-box(add(pc,(0,.085,.077)),(.300,.066,.004),'Black')
-for k in range(6):box(add(pc,(-.125+k*.05,.085,.080)),(.004,.064,.004),'Steel')
+    path([qw(z,qtop(z)[1]) for z in zq],.006,'Black',6)
+part('Roof beacons')
+# Two red rally beacons on short stands at the back corners of the roof (photos).
+for sx in (-1,1):
+    pc=roof(sx*.62,RZ0+.04)
+    cyl(pc,add(pc,(0,.040,0)),.010,'Gunmetal',8)
+    box(add(pc,(0,.050,0)),(.110,.030,.090),'Ivory')
+    box(add(pc,(0,.098,0)),(.100,.066,.080),'Tail')
+    box(add(pc,(0,.134,0)),(.104,.008,.084),'Black')
 part('Aerial')
 ab=roof(.82,-.80)
 cyl(ab,add(ab,(0,.012,0)),.012,'Black',16);cyl(add(ab,(0,.012,0)),add(ab,(.04,.42,-.30)),.0022,'Gunmetal',8)
@@ -287,15 +327,16 @@ for s in (-1,1):
     part('Door outer skin')
     loft(DZ0,DZ1,16,top=False,sides=(s,))
     for z in (DZ0,DZ1):path([(s*(side_x(z,y)+.003),y,z) for y in seq(bottom(z),BELT,8)],.004,'Black',6)
-    box((s*(side_x(-.36,.92)+.006),.920,-.36),(.012,.024,.12),'Black')
+    box((s*(side_x(-.45,.925)+.006),.925,-.45),(.012,.026,.16),'Black')
     part('Side window and mirror')
-    zs=seq(DZ0,ZW,18)
+    zs=[z for z in seq(DZ0+.020,ZW,30) if head(z)[1]-BELT>.002]
     for a,b in zip(zs,zs[1:]):
-        pa,pb=belt(a),belt(b);ea,eb=edge(a),edge(b)
+        pa,pb=belt(a),belt(b);ea,eb=head(a),head(b)
         q=[(s*pa[0],pa[1],a),(s*pb[0],pb[1],b),(s*eb[0],eb[1],b),(s*ea[0],ea[1],a)]
         face(q if s<0 else q[::-1],'Glass')
     path([(s*belt(z)[0],belt(z)[1],z) for z in seq(DZ0,ZW,10)],.010,'Black',6)
-    path([(s*edge(z)[0],edge(z)[1],z) for z in seq(DZ0,ZW,16)],.012,'Black',6)
-    path([(s*belt(DZ0)[0],BELT,DZ0),(s*edge(DZ0)[0],edge(DZ0)[1],DZ0)],.016,'Black',6)
-    m0=(s*.80,1.050,.53);cyl(m0,(s*.89,1.070,.515),.011,'Black',8)
-    box((s*.920,1.080,.505),(.060,.075,.115),'Black');box((s*.920,1.080,.447),(.052,.064,.004),'Glass')
+    path([(s*head(z)[0],head(z)[1],z) for z in zs],.012,'Black',6)
+    path([(s*belt(DZ0+.02)[0],BELT,DZ0+.02),(s*head(DZ0+.02)[0],head(DZ0+.02)[1],DZ0+.02)],.016,'Black',6)
+    # Black door mirror on the front corner of the door glass, ahead of the quarter light.
+    m0=(s*.80,1.040,.17);cyl(m0,(s*.89,1.070,.155),.011,'Black',8)
+    box((s*.920,1.080,.145),(.060,.075,.115),'Black');box((s*.920,1.080,.087),(.052,.064,.004),'Glass')

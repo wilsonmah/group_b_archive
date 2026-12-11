@@ -8,29 +8,35 @@
 
 The Porsche 959 in the Rothmans livery of the Paris–Dakar car Nº 186 (1986). Download the repository and open `index.html` in this folder in any WebGL browser to use it offline; the viewer embeds the model and textures.
 
-> **Status: calibrated against photos.** The body was rebuilt and checked side by side against photographs of the Rothmans Paris–Dakar cars: the 186 car at auction (side), the 187 car in the Porsche Museum (front three-quarter) and a period studio shot of the 186 car, plus earlier rear and snow shots. Heights were measured against the wheel diameter. Hidden structure is reconstructed, not measured.
+> **Status: checked 1:1 against photos.** The body was overlaid on a side photo of car Nº 186 (IAA 2017), scaled so the wheel centres coincide and rendered with a camera matched to the photo's (about 4.7 m away, so the perspective agrees). Greenhouse, doors, arches and decals were then corrected to the overlay with a metric grid. Rear, front and three-quarter photos of the same car in the Porsche Museum were used for the tail, bonnet, roof and graphics. Hidden structure is reconstructed, not measured.
 
 ## Body and livery
 
 - **Proportions:** scaled to the published 959 figures: wheelbase 2.272 m, length 4.26 m, width 1.84 m. The overhangs are set 911-style, short at the front and long at the rear, and the front and rear wings are flared wider than the doors. Wheel-centre half-tracks are 0.752 m front and 0.775 m rear.
-- **Stance:** from the photos the car sits high on tall tyres (rolling radius 0.36 m). Measured against the wheel diameter, the sill is at about 0.30 m, the window sill at 1.02 m, the roof at 1.44 m and the headlamp centres at 0.80 m. The wheels are white, with seven broad spokes and triangular windows. Large arches have black liners, so they read dark as on the real car.
+- **Stance:** from the photos the car sits high on tall tyres (rolling radius 0.36 m). Measured against the wheel diameter, the sill is at about 0.30 m, the window sill at 1.02 m, the roof at about 1.40 m and the headlamp centres at 0.80 m. The arches hug the tyres (0.415 m either side of the axle and 0.44 m above the hub) and have black liners. The wheels are white, with seven broad spokes, triangular windows and five wheel nuts round a dark centre.
 - **Shape:** the body is lofted from smooth cross-sections, so the lines run without kinks from nose to tail.
   - **Nose:** calibrated detail by detail against close crops of the museum (187) and studio (186) photos.
     - **Headlamps:** in the 911 manner, tall front-wing humps rise above a low, crowned bonnet. Round headlamps sit in the fronts of the humps, with centres 0.58 m out and 0.80 m up. They are tilted back about 28° with the hump face and toed out a little. Each has a white wing lip, a deep black bowl, a chrome ring, and a fluted clear lens over a silver reflector, with about 0.20 m of glass.
     - **Bumper shape:** the bumper wraps round at the corners in plan view. In side view it is convex, rolling back under the intake to a receding chin and rounding over into the bonnet edge. Its lower edge is at about 0.43 m.
     - **Bumper detail:** a red band about 35 mm deep runs along the bonnet's front edge and on under each headlamp. Below it, a gold strip carries two brass mesh panels either side of a centre bar, with shut lines at their ends. The black intake (V brace behind the mesh) spans about ±0.33 m, from 0.49 to 0.645 m. Long amber indicators wrap round the corners just below the gold, with two black vents under each. A row of holes runs under the intake, and a ribbed blue under-guard with a black undertray hides the underside.
-  - **Glasshouse:** a narrow, domed 911-type roof with strong tumblehome. One smooth edge runs from the A-pillar over the roof rail down to the rear-window foot, giving the side window its rounded top. The A-pillars stand almost upright in front view. The rear quarter windows are covered by black panels carrying Shell, the 959 oval and the pecten.
-  - **Roof:** a white rally lamp pod with a black grille on the rear of the roof, offset to the right, and a whip aerial.
-  - **Sides:** wide hips over the rear axle, with four black intake slots in each rear wing behind the door.
-  - **Tail:** the 959's integrated loop wing spans the tail inside the width of the rear wings, with the black intercooler intake visible beneath it. Below it are:
-    - a full-width red reflector strip with PORSCHE across it;
-    - tail lamps and amber indicators at each end;
-    - a yellow plate (B368 MDP), twin tailpipes and an underguard.
+  - **Glasshouse:** a narrow, domed 911-type roof with strong tumblehome, traced from the side overlay.
+    - **Windscreen:** raked about 58°, from the cowl 0.58 m ahead of the centre to a header just above the centre of the wheelbase.
+    - **Doors and glass:** the doors run from 0.60 m behind to 0.60 m ahead of the centre. The door glass reaches nearly to the roof rail, with a black door mirror on its front corner and the handle under its rear half.
+    - **Fastback:** the roof stays high well behind the B-pillar and sweeps down to the engine lid about 1.45 m behind the centre. The black rear quarter windows (pecten and Shell) end in a point at the belt, under a broad white C-pillar.
+  - **Roof:** two red rally beacons at the back corners and a whip aerial.
+  - **Sides:** wide hips over the rear axle, with an oval intercooler intake let into the top of each rear wing.
+  - **Tail:** the 959's loop wing is a thick white blade on broad white pods rising from the rear wings, with the intercooler's bright fins showing beneath it. Below it are:
+    - a large amber indicator at each corner, wrapping onto the side, with a red lamp inboard of it;
+    - a row of round vents between the lamps;
+    - twin black mesh grilles low at each corner;
+    - a white plate (BB-PW 742) right of centre, a single tailpipe and an underguard.
   - **Mud flaps:** large white flaps behind all four wheels.
 - **Livery:** the roof, bonnet and upper body are white, and the lower body, bumper and tail panel are royal blue.
   - **Stripes:** a gold band edged above with a thin red line runs along the top of the blue. It sits just under the side windows on the doors and follows the top of the front wings. It sweeps down behind and under the headlamps, crosses the nose along the bumper's top edge (wider there), and follows the rear hips to the tail.
-  - **Door:** a large, almost square Nº 186 panel with its vsd (white on red) and NASA (blue on yellow) header sits at the front of the door. The Rothmans, PORSCHE, DUNLOP and BILSTEIN stack is left-aligned beside it, sized from the side photo.
-  - **Elsewhere:** DUNLOP and BILSTEIN on the bumper corners ahead of the front wheels, and Shell on the rear hips. A blue Rothmans VSD banner crosses the top of the windscreen, and blue, red and blue stripes run along the roof. On the bonnet are a black Shell at the front, the white front plate (B368 MDP) and Rothmans further back. Shell pectens sit either side of the rear plate.
+  - **Door:** a large, almost square Nº 186 panel with its vsd (white on red) and NASA (blue on yellow) header sits at the front of the door. Beside it, Rothmans and a wide PORSCHE run back onto the rear wing, with DUNLOP and BILSTEIN right-aligned to the number panel. Every item is placed from the overlay.
+  - **Front wings:** SCHMITTHELM, DUNLOP and BILSTEIN ahead of the front wheels, in a different order on each side (as on the car).
+  - **Rear wings:** two Trophée Olympia roundels, BOSCH, RECARO, Shell and a white AFRICATOURS plate behind the wheel, and KK Turbolader over the arch.
+  - **Top:** a white banner with vsd, PORSCHE and NASA crosses the top of the windscreen, and Rothmans and PORSCHE in blue on the roof read from behind. On the bonnet, from the front: a black Shell, the white plate (BB-PW 742), the vsd/NASA sticker, PORSCHE, Rothmans and a dark Rothmans Racing oval.
   - **Aspect ratios:** every graphic keeps its artwork's aspect ratio.
 - **Atlas:** the decals are drawn by `src/atlas.ps1` with System.Drawing (Windows PowerShell 5.1 or later).
 
@@ -94,11 +100,9 @@ python src/build.py; python src/export_units.py; python src/pack.py
 ## Sources
 
 - **Specifications:** the published 959 figures for wheelbase, track, overall dimensions, engine type and capacity (2,849 cm³, 95 × 67 mm), six-speed gearbox, PSK four-wheel drive and double-wishbone suspension with two dampers per wheel. These are quoted from memory and have not been re-checked against a source. Check them before relying on them.
-- **Body, livery and stance:** six photographs of the Rothmans Paris–Dakar 959s, used only for comparison and not distributed with the repository. They are:
-  - a side view;
-  - front and front three-quarter views;
-  - the Nº 185 car in snow;
-  - a rear view of the Nº 186 car;
-  - Nº 186 at auction.
+- **Body, livery and stance:** photographs of the Rothmans Paris–Dakar 959s, used only for comparison and not distributed with the repository. They are:
+  - Nº 186 in side view at the IAA 2017 (Wikimedia Commons), used for the 1:1 overlay;
+  - Nº 186 in the Porsche Museum, 2013 (Wikimedia Commons): side, front, front and rear three-quarter views;
+  - earlier front, rear, snow (Nº 185) and auction shots.
 
 Porsche, 959, Rothmans and the livery and sponsor names belong to their respective rights holders. This project is an unofficial, independent technical exhibition.

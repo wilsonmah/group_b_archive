@@ -1,5 +1,7 @@
 // Keep model identifiers and select values independent of the display language.
 const englishText = {
+  '后车身：宽大后翼子板与椭圆中冷器进气口、发动机舱盖、白色 959 环形尾翼与中冷器散热片、琥珀色转向灯与红色尾灯、圆孔排、网格与后保险杠。':'Rear body: wide rear wings with oval intercooler intakes, engine lid, white 959 loop wing over the intercooler fins, amber indicators and red tail lamps, round vents, mesh grilles and rear bumper.',
+  '圆润的 911 式车顶、大倾角前风挡、A 柱、后窗、黑色 C 柱侧窗与两盏红色车顶信标灯。':'Rounded 911-style roof, raked windscreen, A-pillars, rear window, black rear quarter windows and two red roof beacons.',
   '保时捷 959 三维模型，可拖动旋转和滚轮缩放':'3D Porsche 959. Drag to orbit and scroll to zoom.',
   '保时捷 959 巴黎—达喀尔拉力赛车':'Porsche 959 Paris–Dakar',
   '保时捷 959 · Rothmans · 186 号':'Porsche 959 · Rothmans · No. 186',
